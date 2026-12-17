@@ -1,340 +1,283 @@
-# Krishi Awaaz simulation
+# Krishi Awaaz
 
-For the Bolna voice demo setup, prompts, and edge-case behavior, see [docs/BOLNA_SETUP_AND_EDGE_CASES.md](docs/BOLNA_SETUP_AND_EDGE_CASES.md).
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0%2B-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)
+![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?style=for-the-badge&logo=pydantic&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Twilio](https://img.shields.io/badge/Twilio-Voice-F22F46?style=for-the-badge&logo=twilio&logoColor=white)
+![pytest](https://img.shields.io/badge/Tests-pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+![Ruff](https://img.shields.io/badge/Linter-Ruff-D7FF64?style=for-the-badge&logo=ruff&logoColor=black)
+![Status](https://img.shields.io/badge/Status-Prototype-orange?style=for-the-badge)
 
-This repository contains the text-first simulation layer, voice-call foundation, and a Bolna
-outbound buyer-call workflow. The optional live server also supports Twilio recording webhooks,
-KooKoo recorded-turn calls, and the Bolna API/webhook service. Exotel can hand off confirmed farmer
-details to the Bolna service over HTTPS; provider accounts, number access, and a publicly reachable
-endpoint must still be configured and rehearsed.
+**A voice-first produce selling assistant that helps farmers compare buyer offers.**
 
-All names, phone aliases, market prices, and commercial terms in `data/scenarios.json` are
-fictional test data. They must not be treated as current market information or real offers.
+Krishi Awaaz brings farmer intake, buyer conversations, offer checks, and decision support into one workflow. A farmer shares what they want to sell and the terms that matter to them. The system can collect a confirmed listing through a voice agent, coordinate calls to configured buyers, validate the returned terms, and present a provisional result for review.
 
-## Current architecture
+This repository contains the Python services and product prototype behind that experience: voice-provider adapters, workflow orchestration, a Bolna buyer-call service, an Edesy webhook receiver, a standalone farm-to-market decision engine, PostgreSQL persistence, and local simulation tools.
 
-```text
-Free-form multilingual farmer turn
-    -> Rule-based intake extraction + targeted follow-up questions
-    -> Typed FarmerRequest
-    -> Decision node (synthetic market net-return comparison)
-    -> Buyer-selection node (crop and quantity constraints)
-    -> Parallel deterministic negotiation nodes
-    -> Offer ranker (risk-adjusted net return)
-    -> Non-binding farmer report
+> **Prototype status:** the live Bolna flow is intended for supervised demonstrations with explicitly configured role-play buyers. Scenario data and sample prices are fictional. The standalone decision engine accepts supplied quotes and market benchmarks; it does not discover traders or fetch live mandi prices. No workflow creates a binding sale or transfers money.
+
+## Product workflow
+
+```mermaid
+flowchart LR
+    F[Farmer] --> I[Voice intake<br/>Edesy, Bolna, or Exotel]
+    I -->|confirmed listing| O[Krishi Awaaz orchestration API]
+    O --> V[Validate listing<br/>and apply buyer allowlist]
+    V --> B[Bolna outbound buyer calls]
+    B -->|execution updates and extracted terms| O
+    O --> Q[Validate and rank<br/>provisional offers]
+    Q --> N[PostgreSQL run record]
+    Q --> T[Configured Telegram result]
+    X[Standalone decision engine] -. supplied listing, quotes,<br/>routes, and benchmarks .-> D[Net return, cost and<br/>weather assessment]
 ```
 
-Plain Python defines the node order and shared state, while `asyncio.gather` runs independent
-middleman negotiations concurrently. All domain models, price rules, negotiation rules, and
-PostgreSQL persistence remain ordinary Python modules.
+### What each part does
 
-## Standalone farm-to-market decision engine
+| Component | Responsibility |
+| --- | --- |
+| **Edesy** | Collects and confirms the farmer's listing. Its separate receiver validates the webhook, stores the intake, and forwards eligible listings to the orchestration API. |
+| **Bolna** | Runs configured voice agents. In the hybrid flow, the farmer intake agent hands off structured data and the backend places outbound calls to allowlisted buyers through a Bolna buyer agent. |
+| **Krishi Awaaz orchestration service** | Owns validation, scenario and buyer matching, persistence, outbound call scheduling, execution recovery, quote validation, ranking, and result delivery. Bolna is the voice/call provider; the Python service coordinates the workflow and applies its backend rules. |
+| **Decision engine** | Estimates net returns from supplied firm trader quotes, transport assumptions, market benchmarks, and weather data. It is a separate executable today and is **not yet called by the live Edesy → Bolna run path**. |
+| **PostgreSQL** | Persists listings, runs, call state, workflow events, offers, and voice-session history. It is the supported database for persistence. |
 
-The independent `decision_engine` package ranks confirmed trader offers by estimated farmer net
-return, estimates farmer-paid transport from route distance and a configurable local freight rate,
-and selects a weather-favorable sale date within the stated storage window. It accepts a JSON
-contract aligned with the existing Edesy/Bolna listing and trader-offer fields. It does not change
-or call either telephony pipeline. See [the engine guide](docs/DECISION_ENGINE.md) for the input
-contract, assumptions, API setup, and live-data limits.
+The live orchestration service currently ranks validated buyer-call offers using its existing risk-adjusted offer logic. The decision engine is a separate decision-support module that can be run on a JSON contract; connecting that engine into the live call finalization path is a future integration step. This distinction keeps the current product description aligned with the implementation.
 
-Run the included synthetic example without external APIs:
+## End-to-end orchestration
+
+For the Edesy → Bolna hybrid demonstration, the flow is:
+
+1. **Intake and confirmation:** Edesy gathers crop, quantity, village, quality, harvest date, farmer price floor, and pickup preference. It must receive an explicit confirmation and a specific harvest date.
+2. **Secure handoff:** Edesy's receiver checks `EDESY_WEBHOOK_SECRET`, persists the intake, and forwards only a complete confirmed listing to the Bolna service.
+3. **Backend validation:** the orchestration API checks the shared tool token, input fields, configured scenario, and buyer allowlist. Duplicate handoffs are handled idempotently.
+4. **Buyer-call dispatch:** the backend creates a durable run and requests outbound calls from Bolna for configured buyer numbers. Calls are bounded by the concurrency setting and run deadline.
+5. **Execution tracking:** Bolna execution webhooks are authenticated. For terminal updates, the service fetches and verifies the execution record before trusting extracted terms. A recovery loop checks unresolved executions.
+6. **Quote validation and ranking:** incomplete or non-firm quotes, quotes that do not cover the requested lot and grade, and quotes below the farmer's minimum are excluded. Remaining offers are ranked and stored; missing or failed buyer calls do not become offers.
+7. **Result delivery:** the completed or partial result is sent to the configured Telegram chat, with delivery state recorded. The result is provisional and requires farmer review.
+
+The Edesy handoff is structured data over HTTPS. It does not transfer call audio to the backend or speak the buyer result back through the Edesy call. The current demo scenario is configured for onion; other crops need a matching scenario and buyer configuration before they can be handed off successfully.
+
+## Architecture and repository map
+
+```text
+Farmer voice / text input
+  ├─ Edesy webhook receiver ─────────────┐
+  ├─ Bolna farmer intake tool ────────────┤
+  └─ Exotel structured handoff ──────────┤
+                                          v
+                               FastAPI orchestration service
+                         validate → persist → dispatch → recover
+                                          |
+                                Bolna buyer voice agent(s)
+                                          |
+                                verified execution results
+                                          v
+                         quote validation → rank → notify
+                            PostgreSQL       Telegram
+
+Standalone decision_engine:
+  listing + supplied trader offers + market/route/weather data
+       → estimated costs and net return → ranked decision output
+```
+
+| Path | Contents |
+| --- | --- |
+| [`telephony/`](telephony) | Provider adapters, call contracts, FastAPI webhook apps, and Bolna/Edesy integrations. |
+| [`orchestration/`](orchestration) | Local workflow configuration and command-line interface. |
+| [`agents/`](agents) | Typed domain models, intake extraction, localization, and negotiation logic. |
+| [`decision_engine/`](decision_engine) | Standalone input validation, data enrichment, net-return calculation, ranking, and Telegram formatting. |
+| [`data/`](data) | Fictional scenarios and sample fixtures. |
+| [`db/`](db) | PostgreSQL schema and persistence operations. |
+| [`notifications/`](notifications) | Telegram notification client. |
+| [`prompts/`](prompts) | Example Bolna function configuration and agent prompts. |
+| [`docs/`](docs) | Architecture notes, provider contracts, and setup guides. |
+| [`tests/`](tests) | Unit, workflow, integration-adapter, and webhook tests. |
+| [`examples/`](examples) | Sample decision-engine input JSON. |
+| [`compose.yaml`](compose.yaml) | Local PostgreSQL service. |
+
+The orchestration and decision logic are ordinary Python with Pydantic models; independent simulated negotiations use `asyncio`. Provider-specific behavior is kept at the telephony and data-source boundaries. The local workflow simulator does not require a voice provider.
+
+## Get started
+
+### Requirements
+
+- Python 3.11 or newer
+- PostgreSQL is optional for local simulation and required for persisted/live workflows
+- Docker Compose is optional for running the included local PostgreSQL service
+
+Create and activate an environment, then install the project and development dependencies:
 
 ```bash
-python3 -m decision_engine examples/decision_engine_onion.json
-```
-
-Add `--live-apis` to fetch route/geocoding data (HeiGIT/OpenRouteService) and a three-day weather
-forecast (Open-Meteo). API access is optional when the JSON includes coordinates and route distances.
-Use `--telegram-preview --language mr` or `--telegram-preview --language hi` to preview a localized
-farmer message. Add `--telegram` to send it to the same `TELEGRAM_CHAT_ID` already configured for
-the Bolna service; this is the configured demo chat, not a per-farmer routing setup.
-
-The catalog currently covers four farmers speaking Marathi, Punjabi, Tamil, and Telugu, with
-three middlemen per farmer. The voice extractor also recognizes Hindi, English, and mixed-language
-crop/quantity/price phrases. Every non-English scripted conversation line includes an English
-translation for review.
-
-## Exotel farmer intake → Bolna buyer calls
-
-The Bolna service accepts a confirmed farmer listing from a Bolna intake agent at
-`POST /integrations/bolna/start-demo` or from the existing Exotel agent at
-`POST /integrations/exotel/start-demo`. Both routes use the same validated request, configured
-buyer-number allowlist, PostgreSQL run state, Bolna outbound-call API, execution webhook, offer
-validation/ranking, and Telegram delivery. The Exotel route transfers structured fields over HTTPS;
-it does not transfer call audio or return the buyer result as speech in the Exotel call. See the
-[Bolna setup guide](docs/BOLNA_SETUP_AND_EDGE_CASES.md) and [Exotel handoff contract](prompts/exotel_farmer_handoff.md).
-
-The Exotel account still needs an authenticated HTTP/custom-function tool configured with the
-documented request fields and a public HTTPS URL. Bolna agents, buyer allowlist, PostgreSQL, public
-endpoint, webhook, and Telegram also need account/environment configuration and a live rehearsal.
-
-## Edesy farmer intake → Bolna buyer calls
-
-The Edesy receiver runs separately on port `8001` and forwards only a complete listing with
-`farmer_confirmed: true` to the Bolna service on port `8000` at
-`POST /integrations/edesy/start-demo`. Configure the Edesy extraction template with a Boolean
-`pickup_preferred` field: true only when the farmer explicitly wants the buyer to pick up, false
-only when the farmer explicitly says they will deliver, and blank for unclear or other arrangements.
-The free-text `pickup_arrangement` field is optional context; the Boolean preference is the required
-field. Without an unambiguous Boolean pickup value the intake is stored but no automated buyer calls
-start. The receiver also requires a specific ISO harvest date and explicit confirmation after reading
-back all listing details.
-
-Both services need the same `DATABASE_URL` and `BOLNA_TOOL_TOKEN` in their process environments;
-the Edesy process also needs `EDESY_WEBHOOK_SECRET`. `BOLNA_INTERNAL_URL` defaults to
-`http://127.0.0.1:8000`. The current Bolna scenario only accepts its configured crop (currently
-onion), so other crops remain saved as confirmed intakes but Bolna rejects their handoff until a
-matching scenario and buyer configuration are added. See [Bolna setup guide](docs/BOLNA_SETUP_AND_EDGE_CASES.md).
-
-## Live buyer workflow boundary
-
-`agents/live_market.py` contains a provider-neutral live-buyer negotiation policy. A future telephony
-adapter can be injected into either webhook app factory as `buyer_call_port`; its `exchange` method
-speaks one agent turn and returns typed facts extracted from the buyer's reply. The core supplies
-the opening and clarification prompts, sets at most three bounded counteroffers, rejects incomplete
-terms, calculates net and risk-adjusted value, ranks provisional quotes, and renders a
-channel-neutral farmer result. Scope rules limit the agent to farmer listing intake or produce-quote
-negotiation; private-data requests, unrelated requests, and requests to commit a sale trigger a
-single redirect and provider call termination. The buyer-facing call context intentionally excludes
-the farmer's minimum price and the simulator's hidden buyer ceiling. Extraction instructions and
-explicit no-sale guardrails are defined alongside the policy.
-ResultDeliveryPort defines a channel-neutral notification boundary. The separate Bolna demo service does not use BuyerExchangePort for turn-by-turn calls: its buyer agent conducts the role-play conversation and returns extracted terms, which the backend validates and ranks. The scenario catalog remains fictional, and only explicitly configured friends receive calls. Without the Bolna route, local workflow and voice simulations continue to use simulated buyers.
-
-## Project structure
-
-```text
-krishi-awaaz/
-├── telephony/           # Voice contracts and deterministic local call simulation
-├── agents/              # Domain models, negotiation logic, language templates
-│   └── prompts/         # Reserved for future model prompts
-├── orchestration/       # Plain-Python workflow, configuration, CLI
-├── data/                # Scenario loader and synthetic multilingual fixtures
-├── db/                  # PostgreSQL schema and persistence
-├── dashboard/           # Reserved for the future internal dashboard
-├── tests/               # Unit and workflow tests
-├── scripts/             # Reserved for setup and utility scripts
-├── docs/                # Reserved for internal documentation
-└── krishi_awaaz/        # Compatibility launcher for `python -m krishi_awaaz`
-```
-
-Only the components already implemented contain application code. The dashboard, prompts,
-scripts, and docs folders are placeholders for later project stages.
-
-## Set up Python
-
-Python 3.11 or newer is required.
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -e ".[dev]"
 ```
 
-List and inspect the fixtures:
+On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
 
-```powershell
+### Run the local simulation
+
+List and inspect the fictional scenarios:
+
+```bash
 python -m orchestration.cli list
 python -m orchestration.cli show nashik-onion-001
 ```
 
-Run a complete simulation without requiring PostgreSQL:
+Run the complete deterministic workflow without PostgreSQL:
 
-```powershell
+```bash
 python -m orchestration.cli run nashik-onion-001 --no-db
 ```
 
-Use `--json` when you want the typed output rather than the review-oriented transcript.
+Add `--json` to `run` for machine-readable output. Replay scripted intake through local simulated speech adapters with:
 
-## Local voice-call demo
-
-The `voice-demo` command replays a scripted farmer intake through local, deterministic
-speech-to-text and text-to-speech substitutes, then invokes the unchanged negotiation workflow.
-It does not use a phone number, microphone, audio file, database, network connection, or API key.
-
-```powershell
+```bash
 python -m orchestration.cli voice-demo nashik-onion-001
 ```
 
-This is the first voice milestone. A later provider adapter will implement the same contracts for
-real call audio, while the existing workflow remains unchanged.
+This local voice demo uses no phone, microphone, provider API, or external voice service.
 
-## Live inbound-call server
+### Run the standalone decision engine
 
-The optional live server can receive Twilio webhooks or KooKoo callbacks. It records short caller
-turns, transcribes them with Sarvam, applies the local deterministic intake rules, runs the
-existing simulated buyer workflow, and speaks the resulting provisional recommendation. The
-selected scenario remains the source of synthetic market and buyer fixtures; no real buyer is
-contacted and no sale is made.
+The included example uses synthetic data and runs without external API credentials:
 
-Install the optional voice dependencies:
-
-```powershell
-python -m pip install -e ".[dev,voice]"
+```bash
+python -m decision_engine examples/decision_engine_onion.json
 ```
 
-### Twilio
+For engine inputs, assumptions, output fields, optional route/weather enrichment, and Telegram preview, see [`docs/DECISION_ENGINE.md`](docs/DECISION_ENGINE.md). This command is independent of the Edesy/Bolna call workflow.
 
-Set `VOICE_PROVIDER=twilio`, the Twilio credentials, `SARVAM_API_KEY`, and `VOICE_PUBLIC_BASE_URL`.
-The base URL must be the HTTPS address publicly reachable by Twilio, for example an HTTPS tunnel
-during development. The existing Twilio number must be configured to send a `POST` request to:
+## Services and integrations
 
-```powershell
-$env:VOICE_PROVIDER = "twilio"
-$env:TWILIO_ACCOUNT_SID = "..."
-$env:TWILIO_AUTH_TOKEN = "..."
-$env:SARVAM_API_KEY = "..."
-$env:VOICE_PUBLIC_BASE_URL = "https://your-public-address.example"
-python -m telephony.server
-```
+### Run the Bolna orchestration service
 
-```text
-https://your-public-address.example/twilio/voice
-```
+Install the optional voice dependencies and start PostgreSQL:
 
-### KooKoo shared developer line (India)
-
-The KooKoo adapter uses the documented HTTP callback and XML response model, not a KooKoo Python
-SDK or a WebSocket stream. KooKoo returns each caller recording as an MP3 URL; Sarvam's current
-STT API accepts MP3, and the adapter sends the correct MP3 filename/content type. Sarvam TTS is
-requested at 8 kHz WAV and the app checks that the returned audio is 16-bit, mono, 8 kHz PCM before
-it serves it to KooKoo.
-
-1. Register for KooKoo developer access and obtain the shared-line number and PIN. This is not a
-   dedicated Krishi Awaaz phone number. Check the current account's access and charges with
-   [KooKoo](https://kookoo.cxone.ozonetel.com/index.php/pricing).
-2. Install the optional dependencies and start PostgreSQL from the repository folder:
-
-   ```powershell
-   python -m pip install -e ".[dev,voice]"
-   docker compose up -d postgres
-   ```
-
-3. Install `cloudflared` using [Cloudflare's Windows setup](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/). In one PowerShell window, start a temporary public HTTPS tunnel to the app port:
-
-   ```powershell
-   cloudflared tunnel --url http://localhost:8000
-   ```
-
-   Copy the `https://...trycloudflare.com` URL printed by the command. Keep this window open.
-   Quick Tunnels are temporary development URLs; the URL changes when the tunnel is restarted.
-4. In another PowerShell window, set the environment and start the app. Generate a callback token
-   once with Python, then use the same value in the app environment and KooKoo application URL:
-
-   ```powershell
-   $env:VOICE_PROVIDER = "kookoo"
-   $env:SARVAM_API_KEY = "..."
-   $env:DATABASE_URL = "postgresql+psycopg://krishi:krishi@localhost:5433/krishi_awaaz"
-   $env:VOICE_SCENARIO_ID = "nashik-onion-001"
-   $env:VOICE_PUBLIC_BASE_URL = "https://your-assigned-name.trycloudflare.com"
-   $env:KOOKOO_CALLBACK_TOKEN = "paste-a-long-random-token-here"
-   $env:VOICE_RETENTION_DAYS = "30"
-   python -m telephony.server
-   ```
-
-   To generate a random token, run `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
-5. In the KooKoo application settings, configure the callback/application URL as:
-
-   ```text
-   https://your-assigned-name.trycloudflare.com/kookoo/voice?token=YOUR_RANDOM_TOKEN
-   ```
-
-   The exact dashboard label can vary by account. Configure the account's inbound application/callback URL field; the current public docs describe the callback flow but do not document a universal dashboard label.
-
-6. Call one of the shared access numbers shown in your KooKoo account, enter its PIN, and follow
-   the prompt. KooKoo sends `NewCall` and `Record` events to the callback. The app returns XML to
-   play a prompt and record the next turn. It returns a final spoken demo recommendation and
-   hangs up when intake is complete.
-
-The app exposes `GET /healthz` to show missing configuration. If KooKoo's recording URL host is
-different from `in1-cpaas.ozonetel.com`, set `KOOKOO_RECORDING_HOSTS` to a comma-separated allowlist
-of exact recording host(s). The app rejects other hosts, unsupported media types, and redirects.
-Recordings are fetched only for Sarvam transcription and are not saved by this app; KooKoo's docs
-say its recording URL is hosted for one day. Generated TTS links use random tokens and expire after
-10 minutes. With PostgreSQL configured, call dialogue/transcripts, call state, synthetic results,
-and generated TTS audio are stored. The app deletes call data older than `VOICE_RETENTION_DAYS`
-(default 30 days) on startup and hourly while running. To delete a call immediately, run this from
-PowerShell after replacing `CALL_ID` with the provider call ID:
-
-```powershell
-python -c "import os; from db.database import PostgresStore; store = PostgresStore(os.environ['DATABASE_URL']); print(store.delete_voice_call('CALL_ID')); store.close()"
-```
-
-The opening spoken notice explains that this is a synthetic-data AI demo, recordings are sent to
-Sarvam for transcription, the project's retention behavior, and that continuing to speak indicates
-consent. It tells callers not to share bank, UPI, or OTP information. In-memory-only mode drops
-call state when the process ends. Keep this demo limited to consenting participants; it does not
-verify caller identity.
-
-The KooKoo path is turn-based: the caller speaks after each prompt, then waits for recording,
-transcription, and response playback. It does not provide live streaming or barge-in. KooKoo must
-be able to reach both the callback and generated-audio HTTPS URLs while the laptop, app, and tunnel
-are running.
-
-When `DATABASE_URL` is set for the live server, call sessions, transcripts, results, and generated
-prompt audio use the existing PostgreSQL persistence path. This is suitable for local development and review. A
-production deployment still needs encrypted object storage with a retention policy for audio,
-HTTPS, consent language, and real-call review before accepting farmer traffic.
-
-## PostgreSQL
-
-The application only accepts a PostgreSQL SQLAlchemy URL for persistence. It does not silently
-fall back to SQLite.
-
-If Docker is available:
-
-```powershell
+```bash
+python -m pip install -e ".[voice]"
 docker compose up -d postgres
-Copy-Item .env.example .env
-$env:DATABASE_URL = "postgresql+psycopg://krishi:krishi@localhost:5433/krishi_awaaz"
+cp .env.example .env
+```
+
+Set the required values in `.env`, load them into the shell, then start the service:
+
+```bash
+set -a
+source .env
+set +a
+VOICE_PROVIDER=bolna python -m telephony.server
+```
+
+The Bolna service listens on port `8000`. Important settings for the hybrid flow include:
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection shared by the Bolna and Edesy services. |
+| `BOLNA_API_KEY` | Authenticates outbound call requests and execution lookups. |
+| `BOLNA_BUYER_AGENT_ID` | Configured Bolna buyer agent. |
+| `BOLNA_TOOL_TOKEN` | Bearer token for inbound listing handoffs. |
+| `BOLNA_WEBHOOK_TOKEN` | Separate token for Bolna execution webhooks. |
+| `BOLNA_DEMO_BUYERS` | Explicit scenario-buyer ID to consenting role-play phone mappings. |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Configured result destination. |
+| `VOICE_PUBLIC_BASE_URL` | Public HTTPS base URL used by provider webhook configuration. |
+| `BOLNA_MAX_CONCURRENT_CALLS`, `RUN_DEADLINE_SECONDS` | Call concurrency and run timeout limits. |
+
+The complete environment template is [`.env.example`](.env.example). Never commit real credentials, tokens, or buyer phone numbers. For Bolna dashboard setup, callback configuration, limitations, and rehearsal steps, use [`docs/BOLNA_SETUP_AND_EDGE_CASES.md`](docs/BOLNA_SETUP_AND_EDGE_CASES.md).
+
+### Edesy intake receiver
+
+The receiver is a separate process on port `8001`. Start it in another shell with the shared database URL and secret configured:
+
+```bash
+VOICE_PROVIDER=edesy python -m telephony.server
+```
+
+Configure Edesy's webhook to call `POST /webhooks/edesy` over public HTTPS and send the configured `EDESY_WEBHOOK_SECRET`. The receiver forwards a confirmed listing to the Bolna service at `BOLNA_INTERNAL_URL` (default `http://127.0.0.1:8000`). Both services need the same database and `BOLNA_TOOL_TOKEN`. See the Edesy section in [`docs/BOLNA_SETUP_AND_EDGE_CASES.md`](docs/BOLNA_SETUP_AND_EDGE_CASES.md) and the payload fields enforced in [`telephony/edesy_routes.py`](telephony/edesy_routes.py).
+
+### Other intake and voice paths
+
+- **Bolna farmer agent:** submits its confirmed listing directly to `POST /integrations/bolna/start-demo`.
+- **Exotel handoff:** submits structured confirmed listing data to `POST /integrations/exotel/start-demo`. See [`prompts/exotel_farmer_handoff.md`](prompts/exotel_farmer_handoff.md).
+- **Twilio inbound voice:** configure `VOICE_PROVIDER=twilio` and Twilio/Sarvam settings, then expose the webhook server at a public HTTPS URL. The app records short turns, transcribes them with Sarvam, applies the deterministic intake flow, and responds with audio.
+- **KooKoo developer-line demo:** configure `VOICE_PROVIDER=kookoo` and Sarvam/KooKoo settings. This uses a turn-based recording callback, not live streaming or barge-in.
+
+These voice adapters are distinct from the Edesy → Bolna buyer-call hybrid. See [`.env.example`](.env.example), [`docs/INDIAN_PHONE_CALL_INTEGRATION_OPTIONS.md`](docs/INDIAN_PHONE_CALL_INTEGRATION_OPTIONS.md), and [`docs/PROVIDER_CONTRACTS.md`](docs/PROVIDER_CONTRACTS.md) for provider-specific configuration and contracts.
+
+## HTTP endpoints
+
+The following routes are implemented across the service apps:
+
+| Method | Route | Service / purpose |
+| --- | --- | --- |
+| `GET` | `/healthz` | Health and configuration status for the running service. |
+| `POST` | `/webhooks/edesy` | Edesy confirmed-listing webhook (Edesy app). |
+| `POST` | `/integrations/edesy/start-demo` | Authenticated Edesy-to-Bolna listing handoff (Bolna app). |
+| `POST` | `/integrations/bolna/start-demo` | Authenticated Bolna farmer-agent handoff (Bolna app). |
+| `POST` | `/integrations/exotel/start-demo` | Authenticated Exotel listing handoff (Bolna app). |
+| `POST` | `/webhooks/bolna/executions` | Authenticated Bolna execution updates (Bolna app). |
+| `GET` | `/bolna/runs/{run_id}` | Inspect a persisted demo run (Bolna app). |
+| `POST` | `/twilio/voice` | Twilio inbound call webhook (Twilio app). |
+
+KooKoo routes and the decision engine's local command interface are documented in their respective modules and guides. Provider-facing routes require the configured authentication and a reachable HTTPS deployment for real callbacks.
+
+## Data and decision rules
+
+### Live call orchestration
+
+The backend does not treat arbitrary extracted text as a confirmed offer. It validates structured fields, checks buyer-call results against the configured buyer and run, excludes incomplete/non-firm or unsuitable terms, and keeps the farmer's minimum price out of the buyer-agent context. The current configured demo scenario supports onion; configure a matching scenario and buyer set before using another crop.
+
+### Standalone decision engine
+
+The decision engine accepts a confirmed listing plus supplied trader offers, optional market benchmarks, transport assumptions, and optional weather data. It can estimate farmer-paid transport, calculate gross/net returns, filter offers, and select a lower-risk operating date within the stated storage window. Optional live enrichment uses route/geocoding and weather APIs; it does not supply current market prices or find buyers. Freight rates are configurable assumptions that need local calibration. Review [`docs/DECISION_ENGINE.md`](docs/DECISION_ENGINE.md) for the exact contract and limits.
+
+### Synthetic simulation
+
+The sample catalog contains four fictional farmer scenarios speaking Marathi, Punjabi, Tamil, and Telugu, with three simulated buyers per scenario. The rule-based intake logic also recognizes supported crop/quantity/price expressions in Hindi and English, including mixed-language phrases. Simulation prices, buyer profiles, and commercial terms are test fixtures, not market data or real offers.
+
+## Database
+
+The application supports PostgreSQL persistence; SQLite is not supported. The local Compose file exposes PostgreSQL on port `5433`:
+
+```bash
+docker compose up -d postgres
+export DATABASE_URL='postgresql+psycopg://krishi:krishi@localhost:5433/krishi_awaaz'
 python -m orchestration.cli db-init
-python -m orchestration.cli run nashik-onion-001
 ```
 
-The schema stores:
+The schema stores scenario participants and listings, simulation runs and events, negotiation messages and offers, and live voice-call state and transcripts. Schema creation currently uses SQLAlchemy metadata; production schema evolution should use migrations.
 
-- simulated farmer profiles and locations;
-- produce listings and minimum-price constraints;
-- synthetic market snapshots and logistics estimates;
-- simulated middleman profiles and hidden test constraints;
-- simulation runs and workflow events;
-- every original-language message and its English translation;
-- provisional offers, costs, rankings, and risk-adjusted totals.
+## Development
 
-`db-init` uses SQLAlchemy metadata to create the initial schema and upsert the fixture
-participants. Before a real deployment, schema evolution should be moved to Alembic migrations.
+Install development and optional groups as needed:
 
-View durable voice-call session history after configuring the same database URL:
-
-```powershell
-python -m orchestration.cli calls
+```bash
+python -m pip install -e ".[dev]"
+python -m pip install -e ".[voice]"       # FastAPI and telephony adapters
+python -m pip install -e ".[telegram]"    # standalone Telegram delivery dependency
 ```
 
-## Automated tests
+Useful command-line entry points are `krishi-sim` for the scenario workflow, `krishi-voice` for the webhook service, and `krishi-decide` for the standalone decision engine. The equivalent `python -m ...` commands are shown above.
 
-Run deterministic unit and webhook tests:
+Tests and local verification are available in [`tests/`](tests/) and [`scripts/`](scripts/). Run the project test script with `./scripts/run_tests.ps1` on PowerShell environments; individual pytest commands can be used on other platforms. The PostgreSQL integration test requires a disposable local database and is opt-in. Do not run provider-backed calls against real phone numbers as part of ordinary local development.
 
-```powershell
-.\scripts\run_tests.ps1
-```
+## Privacy, safety, and prototype boundaries
 
-Run the same checks plus the real local PostgreSQL persistence test. This starts the repository's
-Docker PostgreSQL container; it does not contact Twilio or Sarvam:
+- Use only consenting participants for live role-play calls and explicitly allowlisted numbers.
+- Provider credentials and webhook secrets belong in local environment configuration, not source control.
+- Voice services may process call recordings/transcripts with configured third-party speech providers. Review the applicable provider terms and project retention settings before any real-farmer use.
+- The live call backend and standalone engine provide decision support; they do not execute sales, guarantee prices, verify a buyer's real-world identity, or transfer funds.
+- Synthetic scenario prices are not current mandi rates. The decision engine only considers market/trader information supplied to it and labels its assumptions/warnings.
+- A production farmer-facing service needs field validation, reliable live market data, calibrated logistics costs, multilingual evaluation, deployment security, consent and retention review, and operational support.
 
-```powershell
-.\scripts\run_tests.ps1 -WithPostgres
-```
+## Further documentation
 
-## Important simulation boundaries
-
-- Free-form extraction is deterministic and intentionally conservative. It accepts facts only
-  when a crop or number has enough nearby context, and it asks follow-ups for missing fields.
-  It is not yet an evaluated production speech-understanding system.
-- A middleman's maximum price is hidden simulator state. It is available in
-  `python -m orchestration.cli show`
-  for reviewers, but the negotiation algorithm never receives it as market evidence.
-- Quotes are explicitly provisional. The workflow never creates a binding sale.
-- Market observations and transport costs are synthetic fixtures.
-- Ranking prefers risk-adjusted net return, not the largest headline price.
-
-These boundaries are intentional. A later voice adapter can supply transcripts to the same
-typed workflow without changing the negotiation and ranking contracts.
+- [Project status and architecture](docs/PROJECT_STATUS_AND_ARCHITECTURE.md)
+- [Bolna setup and edge cases](docs/BOLNA_SETUP_AND_EDGE_CASES.md)
+- [Standalone decision engine](docs/DECISION_ENGINE.md)
+- [Provider contracts](docs/PROVIDER_CONTRACTS.md)
+- [Indian phone-call integration options](docs/INDIAN_PHONE_CALL_INTEGRATION_OPTIONS.md)
+- [Complete project guide](docs/KRISHI_AAWAZ_COMPLETE_PROJECT_GUIDE.md)
