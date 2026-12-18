@@ -1,0 +1,103 @@
+{
+  "listing": {
+    "listing_id": "demo-onion-001",
+    "crop": "onion",
+    "crop_local_name": "कांदा",
+    "variety": "onion",
+    "quantity_quintal": 10,
+    "quality_grade": "Grade A",
+    "harvest_date": "2026-12-11",
+    "village": "Rahimpur",
+    "district": "Nashik",
+    "state": "Maharashtra",
+    "pickup_preferred": true,
+    "pickup_arrangement": "Buyer pickup preferred",
+    "minimum_price_per_quintal": 2000,
+    "preferred_language": "mr-IN"
+  },
+  "markets": [
+    {
+      "market_id": "pimpalgaon-apmc",
+      "market_name": "Pimpalgaon Baswant APMC",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "distance_km": 32,
+      "modal_price_per_quintal": 2250,
+      "fees_total_inr": 250,
+      "price_observed_on": "2026-12-11"
+    },
+    {
+      "market_id": "lasalgaon-apmc",
+      "market_name": "Lasalgaon APMC",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "distance_km": 24,
+      "modal_price_per_quintal": 2180,
+      "fees_total_inr": 200,
+      "price_observed_on": "2026-12-11"
+    }
+  ],
+  "trader_offers": [
+    {
+      "trader_id": "trader-vilas",
+      "trader_name": "Vilas Patil",
+      "business_name": "Vilas Produce Trading",
+      "market_id": "pimpalgaon-apmc",
+      "price_per_quintal": 2200,
+      "pickup_available": true,
+      "farmer_transport_cost_total": 0,
+      "handling_cost_total": 0,
+      "payment_delay_days": 0,
+      "reliability_score": 4.5,
+      "firm_quote": true,
+      "confirms_quantity_and_grade": true,
+      "confidence": 0.95,
+      "intent": "offer_terms",
+      "valid_until": "2026-12-13"
+    },
+    {
+      "trader_id": "trader-rafig",
+      "trader_name": "Rafiq Shaikh",
+      "business_name": "Shaikh Agro Traders",
+      "market_id": "lasalgaon-apmc",
+      "price_per_quintal": 2300,
+      "pickup_available": false,
+      "farmer_transport_cost_total": 1150,
+      "handling_cost_total": 500,
+      "payment_delay_days": 1,
+      "reliability_score": 4,
+      "firm_quote": true,
+      "confirms_quantity_and_grade": true,
+      "confidence": 0.92,
+      "intent": "offer_terms",
+      "valid_until": "2026-12-13"
+    },
+    {
+      "trader_id": "trader-suresh",
+      "trader_name": "Suresh More",
+      "business_name": "More Fresh Produce",
+      "market_id": "pimpalgaon-apmc",
+      "price_per_quintal": 2350,
+      "pickup_available": true,
+      "farmer_transport_cost_total": 0,
+      "handling_cost_total": 1000,
+      "payment_delay_days": 0,
+      "reliability_score": 4,
+      "firm_quote": false,
+      "confirms_quantity_and_grade": false,
+      "confidence": 0.9,
+      "intent": "offer_terms"
+    }
+  ],
+  "transport": {
+    "rate_per_km_inr": 35,
+    "minimum_trip_fare_inr": 900,
+    "round_trip_multiplier": 1,
+    "loading_cost_inr": 250,
+    "vehicle_class": "small goods vehicle"
+  },
+  "weather_forecast": [],
+  "storage_days_available": 2,
+  "recommendation_count": 3,
+  "market_price_max_age_days": 3
+}
