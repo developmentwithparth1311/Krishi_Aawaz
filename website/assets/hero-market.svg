@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" fill="none">
+ <defs>
+  <linearGradient id="sky" x1="450" y1="0" x2="450" y2="390" gradientUnits="userSpaceOnUse"><stop stop-color="#E5EBD9"/><stop offset="1" stop-color="#F5E6BF"/></linearGradient>
+  <linearGradient id="hill" x1="145" y1="228" x2="624" y2="430" gradientUnits="userSpaceOnUse"><stop stop-color="#8FAA7D"/><stop offset="1" stop-color="#637F5B"/></linearGradient>
+  <linearGradient id="field" x1="385" y1="294" x2="454" y2="543" gradientUnits="userSpaceOnUse"><stop stop-color="#79975D"/><stop offset="1" stop-color="#385B3E"/></linearGradient>
+  <linearGradient id="market" x1="729" y1="239" x2="777" y2="395" gradientUnits="userSpaceOnUse"><stop stop-color="#E5A757"/><stop offset="1" stop-color="#C57A43"/></linearGradient>
+  <filter id="shadow" x="0" y="0" width="900" height="560" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feDropShadow dx="0" dy="13" stdDeviation="13" flood-color="#344B35" flood-opacity=".13"/></filter>
+ </defs>
+ <rect x="65" y="28" width="770" height="476" rx="190" fill="url(#sky)"/>
+ <circle cx="684" cy="119" r="48" fill="#E9C66A" opacity=".77"/>
+ <path d="M82 268c87-56 148-90 244-82 74 6 111 49 186 40 83-10 142-73 320-21v126H82V268Z" fill="#B5C69D"/>
+ <path d="M79 302c87-72 158-90 231-72 74 18 92 74 173 67 89-8 144-68 264-67 43 0 68 8 88 17v167H79V302Z" fill="url(#hill)"/>
+ <path d="M76 337c93-35 159-69 239-41 48 16 75 57 131 48 49-8 85-54 144-54 66 0 119 28 246 6v206H76V337Z" fill="#91A977"/>
+ <!-- distant mandi roofs -->
+ <g filter="url(#shadow)">
+  <path d="M527 296h73v91h-73z" fill="#F4E8C8"/><path d="m515 298 48-33 50 33h-98Z" fill="#B56843"/><path d="M545 331h19v31h-19z" fill="#C5A878"/><path d="M575 329h13v17h-13z" fill="#96A87D"/>
+  <path d="M614 283h82v107h-82z" fill="#E9DDBD"/><path d="m604 285 50-38 52 38H604Z" fill="#D38C4F"/><path d="M634 333h23v57h-23z" fill="#9F7551"/><path d="M663 321h22v17h-22z" fill="#91A77D"/>
+  <path d="M704 306h78v87h-78z" fill="#F1E4C5"/><path d="m695 307 48-31 50 31h-98Z" fill="#A96645"/><path d="M718 338h17v19h-17z" fill="#8DA279"/><path d="M746 337h25v56h-25z" fill="#B08B5F"/>
+ </g>
+ <path d="M509 395h294" stroke="#6E7658" stroke-width="4" stroke-linecap="round"/>
+ <!-- field bands -->
+ <path d="M77 376c168 7 276 27 392 79 75 34 145 42 284 46v9H77v-134Z" fill="url(#field)"/>
+ <path d="M93 396c113 3 222 19 330 59M122 423c103 3 192 17 269 50M174 452c61 4 124 13 181 32" stroke="#B1C476" stroke-width="3" stroke-linecap="round" opacity=".72"/>
+ <path d="M766 412c-112 21-203 38-296 82M744 440c-89 20-150 34-222 62M713 466c-55 14-94 26-138 41" stroke="#B1C476" stroke-width="3" stroke-linecap="round" opacity=".68"/>
+ <!-- crop rows and onion foliage -->
+ <g stroke="#456B44" stroke-width="4" stroke-linecap="round">
+  <path d="M284 389v-28m0 17-13-11m13 7 13-16M341 405v-31m0 18-15-13m15 8 17-20M398 424v-32m0 17-17-13m17 8 19-19M450 445v-31m0 18-14-12m14 8 15-17"/>
+  <path d="M539 426v-27m0 15-14-10m14 6 13-17M601 406v-25m0 15-13-11m13 7 14-16M664 388v-24m0 14-12-9m12 5 12-14"/>
+ </g>
+ <g fill="#C9A55A"><circle cx="284" cy="391" r="5"/><circle cx="341" cy="408" r="6"/><circle cx="398" cy="427" r="6"/><circle cx="450" cy="448" r="6"/><circle cx="539" cy="429" r="5"/><circle cx="601" cy="409" r="5"/><circle cx="664" cy="391" r="5"/></g>
+ <!-- farmer -->
+ <g filter="url(#shadow)">
+  <ellipse cx="228" cy="474" rx="45" ry="8" fill="#2D4937" opacity=".22"/>
+  <path d="m210 422 31 1 14 49h-23l-10-28-9 28h-23l13-50h7Z" fill="#294938"/>
+  <path d="M202 423h37l8 32h-51l6-32Z" fill="#D06E4D"/>
+  <path d="M207 412c-1-13 5-25 17-26 13-1 21 10 20 23l-2 17-28 1-7-15Z" fill="#A96645"/>
+  <path d="M199 402c3-16 13-24 29-22 9 2 14 7 17 17l-46 5Z" fill="#E5BC62"/><path d="M195 403c7-7 32-11 53-4l-1 6c-17-2-36 0-52 5v-7Z" fill="#4C6947"/>
+  <path d="M239 417c9 1 14 6 20 12" stroke="#A96645" stroke-width="8" stroke-linecap="round"/>
+  <rect x="251" y="423" width="12" height="20" rx="3" transform="rotate(-14 251 423)" fill="#304B39"/><rect x="254" y="426" width="7" height="13" rx="1" transform="rotate(-14 254 426)" fill="#DDE9D6"/>
+ </g>
+ <!-- voice path: farmer to market -->
+ <path d="M266 426c42-49 38-126 107-145 56-16 80 49 128 27 43-19 33-90 92-91 35-1 47 29 75 32" stroke="#F8F1D4" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+ <path d="M266 426c42-49 38-126 107-145 56-16 80 49 128 27 43-19 33-90 92-91 35-1 47 29 75 32" stroke="#D58C45" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 10"/>
+ <circle cx="572" cy="219" r="10" fill="#F8E9B5" stroke="#fff9e2" stroke-width="5"/><circle cx="667" cy="249" r="9" fill="#F8E9B5" stroke="#fff9e2" stroke-width="4"/>
+ <!-- foreground market produce -->
+ <g filter="url(#shadow)">
+  <path d="M691 444h102l-10 52h-82l-10-52Z" fill="#A96B46"/><path d="M697 438h91l-4 13h-84l-3-13Z" fill="#C48854"/>
+  <g fill="#D8B067"><circle cx="710" cy="434" r="12"/><circle cx="731" cy="430" r="13"/><circle cx="753" cy="433" r="12"/><circle cx="774" cy="429" r="13"/><circle cx="718" cy="419" r="11"/><circle cx="744" cy="416" r="13"/><circle cx="766" cy="415" r="11"/></g>
+  <path d="M718 418c1-11 7-14 12-15m15 15c-1-10 4-15 9-17m12 16c-1-10 4-14 8-15" stroke="#6A8A57" stroke-width="3" stroke-linecap="round"/>
+ </g>
+ <path d="M82 496c135-16 236 0 340 27 113 29 223 24 393-3" stroke="#D7CF9E" stroke-width="2" opacity=".55"/>
+ <path d="M93 515c142-13 209 4 315 24 122 24 233 18 380-3" stroke="#C6C58C" stroke-width="2" opacity=".5"/>
+</svg>
