@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f2e9" />
+    <meta name="description" content="Krishi Awaaz operations overview and sample call records." />
+    <title>Operations · Krishi Awaaz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="admin-polish.css" />
+    <link rel="stylesheet" href="admin-console.css?v=3" />
+  </head>
+  <body>
+    <div class="admin-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="index.html" aria-label="Krishi Awaaz home"><span class="brand-mark">✳</span><span>krishi<span>awaaz</span></span></a>
+        <div class="workspace-label">WORKSPACE <span>DEMO</span></div>
+        <nav class="side-nav" aria-label="Dashboard navigation">
+          <a class="side-link active" href="#overview"><span class="nav-icon">◫</span>Overview</a>
+          <a class="side-link" href="#calls"><span class="nav-icon">◉</span>Farmer calls <i>06</i></a>
+          <a class="side-link" href="#buyers"><span class="nav-icon">⌁</span>Buyer network</a>
+          <a class="side-link" href="#activity"><span class="nav-icon">▤</span>Activity log</a>
+        </nav>
+        <div class="side-bottom"><div class="support-card"><span class="support-icon">?</span><b>Need a hand?</b><small>Prototype operations view</small></div><a class="side-link" href="index.html"><span class="nav-icon">↗</span>Back to showcase</a></div>
+        <div class="user-row"><span class="user-avatar">KA</span><span><b>Project admin</b><small>Research prototype</small></span><span class="more">···</span></div>
+      </aside>
+
+      <main class="main-area" id="overview">
+        <header class="topbar"><button class="mobile-menu" id="menuButton" aria-label="Open navigation">☰</button><div class="breadcrumb">Workspace <span>/</span> <b>Overview</b></div><div class="top-actions"><span class="connection"><i></i> Demo workspace</span><button class="icon-button" aria-label="Notifications">♧<i class="notification-dot"></i></button><span class="top-avatar">KA</span></div></header>
+        <div class="content-wrap">
+          <div class="page-heading"><div><div class="eyebrow">OPERATIONS · INTERNAL VIEW</div><h1>Operations overview</h1><p>Review intake records, buyer outreach, and shortlist activity across the demo scenarios.</p></div><button class="date-button"><span>◷</span> All scenarios</button></div>
+
+          <section class="metrics-grid" aria-label="Activity summary">
+            <article class="metric-card"><div class="metric-top"><span>Farmer intakes</span><span class="metric-icon mint">◉</span></div><div class="metric-value">04 <small>scenarios</small></div><div class="metric-foot"><span class="metric-note"><i class="green-dot"></i> One record per project scenario</span><span class="metric-period">Sample</span></div><div class="sparkline spark-green"><i style="--h:25%"></i><i style="--h:38%"></i><i style="--h:32%"></i><i style="--h:56%"></i><i style="--h:47%"></i><i style="--h:70%"></i><i style="--h:88%"></i><i style="--h:74%"></i><i style="--h:100%"></i></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Buyer profiles</span><span class="metric-icon sand">⌁</span></div><div class="metric-value">12 <small>sample buyers</small></div><div class="metric-foot"><span class="metric-note">Across the 4 project scenarios</span><span class="metric-period">Sample</span></div><div class="mini-bars"><i style="--h:40%"></i><i style="--h:68%"></i><i style="--h:46%"></i><i style="--h:84%"></i><i style="--h:60%"></i><i style="--h:100%"></i><i style="--h:75%"></i><i style="--h:94%"></i></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Market candidates</span><span class="metric-icon blue">⌖</span></div><div class="metric-value">12 <small>markets</small></div><div class="metric-foot"><span class="metric-note">3 per farmer scenario</span><span class="metric-period">Sample data</span></div><div class="metric-caption">Nashik · Ludhiana · Madurai · Guntur</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Produce categories</span><span class="metric-icon lilac">▤</span></div><div class="metric-value">04 <small>crops</small></div><div class="metric-foot"><span class="metric-note">Onion · wheat · tomato · chilli</span><span class="metric-period">Sample data</span></div><div class="metric-caption">220 qtl across the four example listings</div></article>
+          </section>
+
+          <section class="insights-grid" aria-label="Scenario analytics">
+            <article class="insight-card"><div class="insight-title"><div><b>Listings by crop</b><small>Sample farmer scenarios</small></div><span>4 LISTINGS</span></div><div class="bar-chart" aria-label="One sample listing for each of four crops"><i style="--bar:82%"></i><i style="--bar:82%"></i><i style="--bar:82%"></i><i style="--bar:82%"></i></div><div class="chart-axis"><span>ON</span><span>WH</span><span>TO</span><span>CH</span></div><div class="chart-foot">One listing per crop category</div></article>
+            <article class="insight-card"><div class="insight-title"><div><b>Market coverage</b><small>Markets by district</small></div><span>12 CANDIDATES</span></div><div class="line-chart"><svg viewBox="0 0 360 92" role="img" aria-label="Market candidates are evenly distributed across four districts"><path class="chart-gridline" d="M0 18H360M0 46H360M0 74H360"/><path class="chart-line" d="M8 67 L63 42 L118 67 L173 42 L228 67 L283 42 L350 67"/><g class="chart-points"><circle cx="8" cy="67" r="3"/><circle cx="63" cy="42" r="3"/><circle cx="118" cy="67" r="3"/><circle cx="173" cy="42" r="3"/><circle cx="228" cy="67" r="3"/><circle cx="283" cy="42" r="3"/><circle cx="350" cy="67" r="3"/></g></svg></div><div class="chart-axis"><span>NASHIK</span><span>LUDHIANA</span><span>MADURAI</span><span>GUNTUR</span></div><div class="chart-foot">Three crop-filtered markets per scenario</div></article>
+            <article class="insight-card"><div class="insight-title"><div><b>Workflow status</b><small>Example records</small></div><span>4 SCENARIOS</span></div><div class="status-bars"><div><span>Shortlist ready</span><i><b style="width:50%"></b></i><strong>2</strong></div><div><span>Terms to review</span><i><b style="width:25%;background:#d3a44d"></b></i><strong>1</strong></div><div><span>Intake confirmed</span><i><b style="width:25%;background:#8296a2"></b></i><strong>1</strong></div></div><div class="chart-foot">Illustrative states, not live call results</div></article>
+          </section>
+
+          <section class="main-grid">
+            <div class="panel calls-panel" id="calls">
+              <div class="panel-heading"><div><div class="eyebrow">RECENT INTAKES</div><h2>Farmer calls</h2><p>Review intake status and the next step for each listing.</p></div><button class="export-button" id="exportCsv">↓ <span>Export</span></button></div>
+              <div class="table-toolbar"><label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search farmer, crop, location…" /></label><div class="filter-tabs" role="group" aria-label="Filter calls"><button class="filter active" data-filter="all">All <span>4</span></button><button class="filter" data-filter="ready">Ready <span>2</span></button><button class="filter" data-filter="review">In review <span>1</span></button><button class="filter" data-filter="intake">Intake <span>1</span></button></div></div>
+              <div class="table-scroll"><table><thead><tr><th>FARMER / CALL</th><th>LISTING</th><th>LANGUAGE</th><th>BUYER CALLS</th><th>STATUS</th><th>UPDATED</th><th></th></tr></thead><tbody id="callsTable"></tbody></table></div>
+              <div class="table-footer"><span id="tableCount">Showing 6 sample records</span><div class="pagination"><button disabled>‹</button><button class="page-current">1</button><button disabled>›</button></div></div>
+            </div>
+
+            <aside class="panel detail-panel" id="detailPanel">
+              <div class="detail-head"><div><div class="eyebrow">CALL DETAIL</div><h2 id="detailTitle">Nashik onion listing</h2></div><button class="more-button" aria-label="More options">···</button></div>
+              <div class="detail-meta"><span class="status-pill ready" id="detailStatus">● Shortlist ready</span><span id="detailCallId">CALL · KA-24018</span></div>
+              <div class="farmer-summary"><div class="farmer-avatar" id="farmerAvatar">RJ</div><div><b id="farmerName">Ramesh Jadhav</b><span id="farmerLocation">Niphad, Nashik · Maharashtra</span></div><span class="lang-chip" id="farmerLang">MR</span></div>
+              <div class="listing-summary"><div class="summary-label">FARMER LISTING <span>INTAKE CONFIRMED</span></div><div class="produce-title"><span id="cropEmoji">◉</span><div><b id="cropTitle">Summer onion</b><small id="cropAmount">50 quintals · A/B mixed</small></div></div><div class="summary-pairs"><div><span>Pickup preference</span><b id="pickupPreference">Buyer pickup</b></div><div><span>Time to sell</span><b id="urgencyValue">Within 48 hours</b></div></div></div>
+              <div class="detail-section"><div class="section-label">BUYER OUTREACH <span id="buyerCount">3 contacted</span></div><div class="buyer-list" id="buyerList"></div></div>
+              <div class="detail-section"><div class="section-label">WORKFLOW <button id="activityToggle">View log ↗</button></div><div class="timeline" id="timeline"></div></div>
+              <div class="detail-note"><span>i</span><p>Recommendations are provisional. No sale is accepted or booked automatically.</p></div>
+            </aside>
+          </section>
+
+          <section class="bottom-grid">
+            <div class="panel market-panel" id="buyers"><div class="panel-heading compact"><div><div class="eyebrow">NETWORK COVERAGE</div><h2>Markets in sample scenarios</h2></div><span class="subtle-pill">Synthetic data</span></div><div class="market-list"><div class="market-row"><span class="market-marker">N</span><span><b>Nashik district</b><small>Nashik Wholesale · Pimpalgaon · Lasalgaon</small></span><strong>03 <small>markets</small></strong></div><div class="market-row"><span class="market-marker marker-amber">L</span><span><b>Ludhiana district</b><small>Jagraon · Khanna · Ludhiana Grain Market</small></span><strong>03 <small>markets</small></strong></div><div class="market-row"><span class="market-marker marker-blue">M</span><span><b>Madurai district</b><small>Madurai Central · Oddanchatram · Mattuthavani</small></span><strong>03 <small>markets</small></strong></div><div class="market-row"><span class="market-marker marker-amber">G</span><span><b>Guntur district</b><small>Guntur Chilli Yard · Prathipadu · Tenali</small></span><strong>03 <small>markets</small></strong></div></div><div class="market-foot"><span><i class="green-dot"></i> Crop-matched buyers shown per scenario</span><a href="#calls">Review calls ↗</a></div></div>
+            <div class="panel activity-panel" id="activity"><div class="panel-heading compact"><div><div class="eyebrow">LATEST EVENTS</div><h2>Activity log</h2></div><button class="text-button" id="viewAllEvents">View all ↗</button></div><div class="event-list" id="eventList"></div><div class="activity-foot">Sample workflow events · local display timezone</div></div>
+          </section>
+          <footer class="admin-footer"><a class="brand" href="index.html"><span class="brand-mark">✳</span><span>krishi<span>awaaz</span></span></a><span>INTERNAL SHOWCASE · RESEARCH PROTOTYPE</span><span>All people, calls, and market activity shown are sample records.</span></footer>
+        </div>
+      </main>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script src="admin.js?v=3"></script>
+  </body>
+</html>
