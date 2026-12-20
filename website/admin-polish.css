@@ -1,0 +1,109 @@
+/* A more legible, quieter type system for the operations view. */
+body{font-size:14px;color:#292b27}
+.topbar{height:68px}
+.breadcrumb{font-size:13px}
+.workspace-label{font-size:10px;letter-spacing:.8px}
+.side-link{font-size:13px}
+.page-heading{margin-bottom:23px}
+.page-heading h1{font-size:34px;line-height:1.15;letter-spacing:-1.45px;margin:8px 0 7px}
+.page-heading p{font-size:14px;line-height:1.55;color:#71766c}
+.eyebrow{font-size:10px;letter-spacing:1.05px;color:#7d8377}
+.date-button{font-size:13px}
+.demo-banner{padding:12px 14px;margin-bottom:19px}
+.demo-banner b{font-size:12px}
+.demo-banner span:not(.banner-icon){font-size:12px;color:#74776d}
+.metrics-grid{gap:14px;margin-bottom:18px}
+.metric-card{min-height:145px;padding:16px 17px 14px}
+.metric-top{font-size:13px;color:#5f645b}
+.metric-icon{width:28px;height:28px;font-size:15px}
+.metric-value{font-size:31px;margin:10px 0 8px;letter-spacing:-1.3px}
+.metric-value small{font-size:12px;color:#777c72}
+.metric-foot{font-size:11px;color:#858a80}
+.metric-period{font-size:10px;color:#858a80}
+.metric-note .green-dot{width:7px;height:7px}
+.sparkline,.mini-bars{display:none}
+.metric-progress{margin-top:15px;height:5px}
+.metric-under{font-size:10px;color:#7d8277;margin-top:7px}
+.duration-line{margin-top:15px;font-size:10px}
+.metric-caption{border-top:1px solid #eeefe9;margin-top:13px;padding-top:8px;color:#73786e;font-size:11px;letter-spacing:.05px}
+.panel{border-radius:12px}
+.panel-heading{padding:21px 21px 17px}
+.panel-heading h2,.detail-head h2{font-size:19px;letter-spacing:-.65px;margin:6px 0 5px}
+.panel-heading p{font-size:12px;line-height:1.5;color:#74796f}
+.export-button{height:34px;font-size:15px;padding:0 11px}
+.export-button span{font-size:11px}
+.table-toolbar{padding:0 21px 14px}
+.search-box{height:36px;width:min(285px,45%);padding-inline:11px}
+.search-box span{font-size:20px}
+.search-box input{font-size:12px}
+.filter{font-size:11px;padding:8px 9px}
+th{font-size:9px;letter-spacing:.65px;padding:11px 13px;color:#858a80}
+td{font-size:12px;padding:13px}
+.farmer-cell{gap:9px}
+.row-avatar{width:30px;height:30px;font-size:10px}
+.farmer-cell b{font-size:12px}
+.farmer-cell small{font-size:10px;margin-top:4px}
+.listing-cell b{font-size:12px}
+.listing-cell small{font-size:10px;margin-top:4px}
+.lang{font-size:10px}
+.buyer-count{font-size:12px}
+.buyer-count small{font-size:10px}
+.status-pill{font-size:10px;padding:6px 8px}
+.time-cell{font-size:10px}
+.table-footer{height:47px;font-size:10px;padding-inline:20px}
+.detail-panel{padding:19px}
+.detail-head h2{font-size:17px}
+.detail-meta{font-size:10px;margin:11px 0 15px}
+.farmer-summary{padding:14px 0;gap:10px}
+.farmer-avatar{width:39px;height:39px;font-size:12px}
+.farmer-summary b{font-size:13px}
+.farmer-summary>div:nth-child(2) span{font-size:11px;margin-top:4px}
+.lang-chip{font-size:10px;padding:5px 6px}
+.listing-summary{padding:13px;margin:14px 0}
+.summary-label,.section-label{font-size:9px;letter-spacing:.7px}
+.summary-label span{font-size:8px}
+.produce-title{gap:10px;padding:13px 0 12px}
+.produce-title>span{width:33px;height:33px}
+.produce-title b{font-size:13px}
+.produce-title small{font-size:10px;margin-top:4px}
+.summary-pairs{padding-top:10px;gap:10px}
+.summary-pairs span{font-size:9px}
+.summary-pairs b{font-size:11px;margin-top:5px}
+.detail-section{margin:17px 1px}
+.section-label{margin-bottom:10px}
+.section-label span,.section-label button{font-size:10px}
+.buyer-list{gap:9px}
+.buyer-entry{gap:9px}
+.buyer-dot{width:27px;height:27px;font-size:10px}
+.buyer-entry b{font-size:11px}
+.buyer-entry small{font-size:9px;margin-top:3px}
+.buyer-response{font-size:9px}
+.timeline-entry{grid-template-columns:17px 1fr auto;gap:8px;padding-bottom:11px}
+.timeline-marker{width:14px;height:14px;font-size:9px}
+.timeline-entry b{font-size:11px}
+.timeline-entry small{font-size:9px;margin-top:3px}
+.timeline-entry time{font-size:9px}
+.detail-note{padding:10px;gap:9px;margin-top:13px}
+.detail-note p{font-size:9px;line-height:1.55}
+.panel-heading.compact{padding:18px 19px 12px}
+.panel-heading.compact h2{font-size:17px}
+.subtle-pill{font-size:9px}
+.market-list,.event-list{padding-inline:19px}
+.market-row{gap:10px;padding:12px 0}
+.market-marker{width:30px;height:30px;font-size:11px}
+.market-row b{font-size:12px}
+.market-row small{font-size:10px;margin-top:4px}
+.market-row strong{font-size:13px}
+.market-row strong small{font-size:9px}
+.market-foot{padding:11px 19px;font-size:9px}
+.market-foot a,.text-button{font-size:10px}
+.event-entry{grid-template-columns:27px 1fr auto;gap:9px;padding:9px 0}
+.event-icon{width:26px;height:26px;font-size:12px}
+.event-entry b{font-size:11px}
+.event-entry small{font-size:9px;margin-top:4px}
+.event-entry time{font-size:9px}
+.activity-foot{font-size:9px;padding:10px 0}
+.admin-footer{padding-top:23px;font-size:9px}
+.admin-footer>span:last-child{font-size:10px}
+@media(max-width:1200px){.page-heading h1{font-size:31px}.metric-card{padding:14px}.metric-value{font-size:29px}.table-toolbar{padding-inline:16px}.panel-heading{padding-inline:16px}.detail-panel{padding:16px}}
+@media(max-width:620px){.topbar{height:58px}.page-heading{margin-bottom:18px}.page-heading h1{font-size:27px}.page-heading p{font-size:12px}.demo-banner{padding:10px}.demo-banner span:not(.banner-icon){font-size:10px}.metric-card{min-height:133px;padding:12px}.metric-top{font-size:11px}.metric-value{font-size:27px}.metric-value small{font-size:10px}.metric-foot{font-size:9px}.panel-heading{padding:16px 13px 13px}.panel-heading h2{font-size:17px}.panel-heading p{font-size:11px}.table-toolbar{padding:0 12px 11px}.search-box{height:35px}.filter{font-size:10px;padding:8px 7px}.farmer-cell b{font-size:11px}.farmer-cell small{font-size:9px}.listing-cell b{font-size:10px}.listing-cell small{font-size:9px}.status-pill{font-size:9px}.detail-panel{padding:15px}.detail-head h2{font-size:16px}.admin-footer>span:first-of-type{font-size:8px}}
